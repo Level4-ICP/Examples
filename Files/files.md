@@ -8,13 +8,13 @@ portable and common file formats such as HTML, XML, Markdown and JSON are exampl
 `binary files` on the other hand are raw binary data and as a rule are not readable by other programs, as they would
 have to know the exact format.
 
-You would have to know, for example, that a file is structured as two integers, a float and a 25 character string for
+You would have to know that a file is structured as two integers, a float and a 25 character string for
 example. Note that it's not even that simple as some processors are `big endian` and some are `little endian`, that
 means they store the four bytes that make up an integer in a different order from each other!
 
 The upshot is that binary files are just about encrypted.
 
-Examples of binary files are Excel and word xlsx and docx files. Essentially you need the file that wrote it to read it!
+Examples of binary files are Excel and Word xlsx and docx files. Essentially you need the file that wrote it to read it!
 
 We use both types for different reasons. If we are writing and reading data for only our program then we'd use a binary
 file,
@@ -23,6 +23,9 @@ but if we want it to be readable by other programs, or usable in the future, the
 An example of using text files is anything that communicates over the internet, because that is communication between
 different types of application,
 that is why it uses HTML, XML and JSON.
+
+The text files takes up more space because each digit in a number types up one byte, so `10` would take up two bytes but `1000000` would take up seven bytes. 
+In a binary file, both would take up four bytes.
 
 ## Text Files
 
@@ -96,19 +99,18 @@ Using a `do ... while` loop, we read a line into `line`, check if it succeeded (
 until `fgets()` returns `NULL`:
 
 ```c
-char line[256];
-
 do
-{
-    if (fgets(line, sizeof(line), file) != NULL)
+  {
+    result = fgets(line, sizeof(line), file);
+    if (result != NULL)
     {
-        printf("%s", line);
+      printf("%s", line);
     }
-} while (!feof(file));
+  } while (result != NULL);
 
 ```
 
-A couple of important details for beginners here:
+A couple of important details here:
 
 * **Why check `!= NULL` inside the loop?** On the final pass, `fgets()` hits the end of the file and returns `NULL`.
   Checking `!= NULL` stops us from printing a leftover/stale line a second time.
@@ -147,26 +149,35 @@ int main(void)
 
     do
     {
-        if (fgets(line, sizeof(line), file) != NULL)
+        result = fgets(line, sizeof(line), file);
+        if (result != NULL)
         {
             printf("%s", line);
         }
-    } while (!feof(file));
+  } while (result != NULL);
 
     fclose(file);
     return 0;
 }
 
 ```
+Note, it is more common to use in-line calls to the functions inside the ifs and whiles.
+
+For example
+```c++
+while (fgets(line, sizeof(line), file) != NULL)
+{
+    printf("%s", line);
+}
+```
+NULL is evaluated as false, so if the fgets() returns NULL then it triggest the exit of the loop.
+It just isn't as clear to explain. Either way is fine, but you can see this way has reduced the complexity of the code by removing the if.
 
 ### Trying It Out
 
 1. Create a plain text file called `example.txt` in the same folder your program runs from, and add a few lines of text.
 2. Compile and run the program.
 3. Try renaming `example.txt` temporarily to test your `file == NULL` error message.
-
-Here is the next section continuing the tutorial in the same beginner-friendly style and Allman brace formatting,
-covering writing (`"w"`) and appending (`"a"`) to a text file:
 
 ### Writing to a File
 
@@ -257,6 +268,7 @@ int main(void)
 }
 
 ```
+Try changing the first fopen to be a "a" instead of a "w" and you will see the file has the three lines twice.
 
 ### Summary of Common Text File Modes
 
@@ -286,6 +298,8 @@ The main differences when working with binary files in C are:
   copy blocks of raw bytes directly between memory and the file.
 
 ### Writing to a Binary File (`"wb"` and `fwrite()`)
+Note, here I'm covering writing before reading, because we need to write something before we can see an example of reading!
+With text files I could just create one with a text editor.
 
 `fwrite()` copies raw bytes straight from a variable or array in memory into the file:
 

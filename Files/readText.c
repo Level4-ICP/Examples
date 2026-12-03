@@ -12,17 +12,24 @@ int main(void)
   }
 
   char line[MAX_LINE_LEN];
+  char *result;
 
-  bool eof = false;
   do
   {
-    eof = fgets(line, sizeof(line), file);
-  }while (!eof);
+    result = fgets(line, sizeof(line), file);
+    if (result != NULL)
+    {
+      printf("%s", line);
+    }
+  } while (result != NULL);
 
+ /*
+  * you would more commonly see it expressed as below, using in-line calls
   while (fgets(line, sizeof(line), file) != NULL)
   {
     printf("%s", line);
   }
+  */
 
   fclose(file);
   return 0;
