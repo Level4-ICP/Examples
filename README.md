@@ -19,20 +19,28 @@ Use step into to follow execution into a function call.
 
 This repository includes detailed Markdown guides for various C programming topics, located alongside their respective code examples.
 
-* **[Control Flow and Iteration](Selection_and_Iteration_Examples/control_flow.md)**  
-  A guide to program logic and branching. Details selection statements (`if`, `else`, `switch`, ternary operator) and loops (`while`, `do...while`, `for`) for repeating code blocks.
+### **[Control Flow and Iteration](Selection_and_Iteration_Examples/control_flow.md)**  
 
-* **[Functions and Scope](Function_Examples/functions.md)**  
-  Covers the basics of modular programming. Includes how to declare, define, and call functions, pass parameters, return values, and manage variable scope (local vs. global memory).
+A guide to program logic and branching. Details selection statements (`if`, `else`, `switch`, ternary operator) and loops (`while`, `do...while`, `for`) for repeating code blocks.
 
-* **[Arrays and Pointers](ArraysAndPointers/arrays_and_pointers.md)**  
-  Explores fixed-size collections and direct memory access in C. Topics include array indexing, multi-dimensional arrays, pointer operators (`&`, `*`, `->`), pointer arithmetic, and the relationship between arrays and pointers.
-* **[Memory Management](MemoryManagement/memory_management.md)**
+### **[Functions and Scope](Function_Examples/functions.md)**  
+
+Covers the basics of modular programming. Includes how to declare, define, and call functions, pass parameters, return values, and manage variable scope (local vs. global memory).
+
+### **[Arrays and Pointers](ArraysAndPointers/arrays_and_pointers.md)**  
   
-* Pointers in action, dynamically allocating and deallocating memory.
-* **[The Standard Library](StandardLibrary/the_c_standard_library.md)**
+Explores fixed-size collections and direct memory access in C. Topics include array indexing, multi-dimensional arrays, pointer operators (`&`, `*`, `->`), pointer arithmetic, and the relationship between arrays and pointers.
+### **[Memory Management](MemoryManagement/memory_management.md)**
   
-* Here a bigger program is introduced. It is shown developed stage by stage. It uses many standard library functions.
+Pointers in action, dynamically allocating and deallocating memory.
+### **[The Standard Library](StandardLibrary/the_c_standard_library.md)**
+  
+Here a bigger program is introduced. It is shown developed stage by stage. It uses many standard library functions.
+
+### **[Files](Files/files.md)**
+  
+Reading and writing text and binary files.
+
 
 # Top Tips
 - ifs/whiles/fors do not have a single = for equality checking, it must be == e.g if(a==b) and not if (a=b)
