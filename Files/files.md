@@ -93,7 +93,10 @@ There are three arguments here:
 * `file`: the `FILE *` pointer we got from `fopen()`.
 
 `fgets()` returns `line` when it reads a line successfully, and returns `NULL` when it reaches the end of the file (or
-hits an error).
+hits an error). What we do with it is we pass the data structure we want it to read into, here `line` would be declared
+as an array of characters (a string). If it succeeds it will fill this with characters from the file and return a pointer
+to the passed in `line`, if it fails the pointer will be NULL. If it didn't return something we wouldn't know whether it worked.
+It just seems a bit pointless returning a pointer to a data structure we've already given it and it is, unless it returns NULL.
 
 Using a `do ... while` loop, we read a line into `line`, check if it succeeded (`!= NULL`), print it, and keep going
 until `fgets()` returns `NULL`:
@@ -441,3 +444,67 @@ fclose(file);
 1. Compile and run the binary writer program to create `data.bin`.
 2. Compile and run the binary reader program to confirm it reconstructs `count`, `average`, and `item`.
 3. Try opening `data.bin` in a text editor or `cat`—you'll see raw non-text bytes rather than human-readable numbers.
+
+## The feof() function
+`foeof()` stands for file-end-of-file. It returns `true` if the end of file has been reached.
+I haven't used it in the above examples as it can cause confusion and I only discuss it here for completeness.
+
+`feof(FILE *stream)` is a standard C library function from `<stdio.h>` that tests the **end-of-file indicator** on a
+stream (`FILE *`). It returns a non-zero value if the end-of-file indicator has been set for that stream, and `0`
+otherwise.
+
+### The Crucial Catch: `feof()` Does *Not* Predict the Next Read
+
+A common source of confusion—especially for beginners—is assuming `feof(file)` becomes true as soon as the file pointer
+reaches the very last byte of the file. It does not.
+
+* The end-of-file indicator is only set **after** a read function (`fgets()`, `fread()`, `fgetc()`, `fscanf()`, etc.)
+  **attempts** to read past the end of the file and fails to find data.
+* Consequently, writing `while (!feof(file)) { fgets(...); process(...); }` almost always executes **one extra time**
+  after the last valid record, causing you to process a failed read or print the previous line again.
+
+### When and Why to Actually Use `feof()`
+
+Rather than controlling a read loop, `feof()` is best used **after** a read function returns `NULL` or fewer items than
+expected, to **distinguish between reaching the end of the file and hitting a genuine read error**:
+
+```c
+char line[256];
+char *result = fgets(line, sizeof(line), file);
+
+while (result != NULL)
+{
+    printf("%s", line);
+    result = fgets(line, sizeof(line), file);
+}
+
+if (feof(file))
+{
+    printf("Reached end of file cleanly.\n");
+}
+else if (ferror(file))
+{
+    printf("An error occurred while reading the file.\n");
+}
+
+```
+
+### Summary for Students
+
+* **For driving loops:** Check the return value of the read function itself (`result != NULL` for `fgets()`, or
+  `fread(...) == expected_count` for binary reads)—it directly tells you whether data was actually read.
+* **For post-loop diagnostics:** Use `feof(file)` alongside `ferror(file)` after the loop finishes to explain *why* the
+  read stopped (normal end of file versus an I/O error).
+
+## Summary Table of File Opening
+
+| Mode | Description |
+| :--- | :--- |
+| `"r"` | Opens a file for reading (the file must exist) |
+| `"w"` | Opens a file for writing (created if it does not exist, overwritten if it does) |
+| `"a"` | Opens a file for appending to the end (created if it does not exist) |
+| `"r+"` | Opens a file for reading or writing (the file must exist) |
+| `"w+"` | Opens for reading or writing (created if it does not exist, overwritten if it does) |
+| `"a+"` | Opens a file for reading and appending (created if it does not exist) |
+
+- Appending `"b"` indicates access to a binary file, rather than a text file, e.g. `"rb"`

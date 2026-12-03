@@ -79,6 +79,8 @@ static void sort_table(TeamEntry table[], int team_count)
 
 int main(void)
 {
+    char *line_read;
+
     FILE *fp = fopen("matches.txt", "r");
     if (fp == NULL)
     {
@@ -93,22 +95,17 @@ int main(void)
     char home_score_str[MAX_LINE_LEN];
     char away_team[MAX_LINE_LEN];
     char away_score_str[MAX_LINE_LEN];
-
-    while (!feof(fp))
+    do
     {
-        if (fgets(home_team, sizeof(home_team), fp) == NULL)
+        line_read = fgets(home_team, sizeof(home_team), fp);
+        if (line_read == NULL)
         {
             break;
         }
-        if (fgets(home_score_str, sizeof(home_score_str), fp) == NULL)
-        {
-            break;
-        }
-        if (fgets(away_team, sizeof(away_team), fp) == NULL)
-        {
-            break;
-        }
-        if (fgets(away_score_str, sizeof(away_score_str), fp) == NULL)
+
+        if (fgets(home_score_str, sizeof(home_score_str), fp) == NULL ||
+            fgets(away_team, sizeof(away_team), fp) == NULL ||
+            fgets(away_score_str, sizeof(away_score_str), fp) == NULL)
         {
             break;
         }
@@ -154,7 +151,7 @@ int main(void)
                 table[away_idx].points += 1;
             }
         }
-    }
+    }while (line_read != NULL);
     fclose(fp);
 
     sort_table(table, team_count);
