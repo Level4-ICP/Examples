@@ -14,9 +14,9 @@ means they store the four bytes that make up an integer in a different order fro
 
 The upshot is that binary files are just about encrypted.
 
-Examples of binary files are Excel and Word xlsx and docx files. Essentially you need the file that wrote it to read it!
+Examples of binary files are Excel and Word xlsx and docx files. Essentially you need the program that wrote it to read it!
 
-We use both types for different reasons. If we are writing and reading data for only our program then we'd use a binary
+We use both types for different reasons. If we are writing and reading data for only our program and/or we want fast random access to the file then we'd use a binary
 file,
 but if we want it to be readable by other programs, or usable in the future, then we'd use text files.
 
@@ -70,7 +70,7 @@ all we have to do is pass this `file` pointer to the other file functions.
 
 ### Reading from the file
 
-To read a line of text from the file, we need somewhere to store it—a `char` array (a buffer). Let's make it 256
+To read a line of text from the file, we need somewhere to store it, a `char` array (a buffer). Let's make it 256
 characters long so it can hold a typical line plus its ending characters:
 
 ```c
@@ -173,7 +173,7 @@ while (fgets(line, sizeof(line), file) != NULL)
     printf("%s", line);
 }
 ```
-NULL is evaluated as false, so if the fgets() returns NULL then it triggest the exit of the loop.
+NULL is evaluated as false, so if the fgets() returns NULL then it triggers the exit of the loop.
 It just isn't as clear to explain. Either way is fine, but you can see this way has reduced the complexity of the code by removing the if.
 
 ### Trying It Out
@@ -198,7 +198,7 @@ if (file == NULL)
 ```
 
 A crucial warning with `"w"` mode: **if `output.txt` already exists, `"w"` wipes out its existing contents immediately**
-and starts with an empty file. If the file doesn't exist yet, `"w"` creates it for you.
+and starts with an empty file. If the file doesn't exist yet, `"w"` creates it for you. See the table at the end for other options, i.e. appending to a file.
 
 To write text into the file, we use `fprintf()`—which works just like `printf()`, except its first argument is the
 `FILE *` pointer:
@@ -299,6 +299,7 @@ The main differences when working with binary files in C are:
   appending). This tells the C runtime not to translate line endings such as `\r\n` into `\n`.
 * **`fwrite()` and `fread()` instead of `fprintf()` and `fgets()`:** Instead of formatting or scanning text lines, you
   copy blocks of raw bytes directly between memory and the file.
+* Binary files allow `random acccess`. This means you can go straight to an element in a file without having to read through it first. You would have to know how big each record is in bytes and each record must be of the same length. The file pointer can then be moved by that amount. `fseek()` allows the file pointer to be moved. Random access is not covered here.
 
 ### Writing to a Binary File (`"wb"` and `fwrite()`)
 Note, here I'm covering writing before reading, because we need to write something before we can see an example of reading!
@@ -489,7 +490,7 @@ else if (ferror(file))
 
 ```
 
-### Summary for Students
+### Summary 
 
 * **For driving loops:** Check the return value of the read function itself (`result != NULL` for `fgets()`, or
   `fread(...) == expected_count` for binary reads)—it directly tells you whether data was actually read.
