@@ -41,6 +41,10 @@ Here a bigger program is introduced. It is shown developed stage by stage. It us
   
 Reading and writing text and binary files.
 
+### **[More Data Structures](MoreDataStructures/MoreDataStructures.md)**
+
+We saw Linked Lists in Memory Management, now we will look at another common data structure, The Stack.
+
 
 # Top Tips
 - ifs/whiles/fors do not have a single = for equality checking, it must be == e.g if(a==b) and not if (a=b)
